@@ -1,0 +1,41 @@
+# Game manifest. Created by `dropshot new-game practice`.
+id: practice
+name: Practice Mode
+version: 0.1.0
+description: Free practice with the PUSUN ball machine - every ball's speed, flight and landing spot, live.
+enabled: true
+listed: true   # shown on the player home screen (projector + tablet)
+order: 10      # first tile
+
+# Player-facing name/description live in i18n/<lang>.json (game.name, game.description), EN/TH/ZH.
+
+# Platform services this game needs running.
+requires: [gateway, vision, machine]
+
+# Python microservice with the game rules (own venv: games/practice/service/.venv).
+service:
+  project: service
+  module: game_practice
+  port: 8801
+
+# Unity package with the game's visuals (registered in unity/DropShotHost/Packages/manifest.json).
+unity:
+  package: com.dropshot.game.practice
+  entry_class: DropShot.Games.PracticeGame
+
+# Ball machine. The player drives the machine from the tablet (same controls as the PUSUN app),
+# so the game itself never asks for feeds.
+machine:
+  may_request_feeds: false
+  default_settings:
+    speed_level: 7
+    frequency_level: 5
+    spin: 0
+
+# Android controller app: controls only. Speed, flight, landing and stats are on the projector.
+controller:
+  machine_panel: true      # PUSUN controls
+  demo_shot: true          # "Demo shot" while there are no cameras (synthetic vision)
+  actions:
+    - id: reset            # POST /actions/reset on this service; label = game.practice.reset
+      confirm: true

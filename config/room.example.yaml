@@ -1,0 +1,34 @@
+# Room geometry - EXAMPLE values from the master context (section 3/16). Survey before use.
+# Copy to config/room.yaml and edit. Coordinate frame RoomXYZ_m:
+#   X left->right facing the screen, Y distance away from the screen, Z height. Screen plane Y=0.
+
+room:
+  width_m: 6.5
+  length_m: 13.0
+  height_m: 4.0
+  baseline_y_m: 10.0
+  coordinate_frame: RoomXYZ_m
+  screen:
+    nominal_y_m: 0.0
+    calibration_file: null
+    # PLACEHOLDER active area for synthetic mode only (TBD: measure the real projected area).
+    active_left_x_m: 0.25
+    active_width_m: 6.0
+    active_bottom_z_m: 0.3
+    active_height_m: 3.4
+  player_nominal_m: [3.25, 10.0, 0.0]
+  player_eye_height_m: 1.6     # viewpoint for the off-axis projection (ScreenProjection)
+
+tracking:
+  min_camera_views: 2
+  min_velocity_samples: 5
+  max_reprojection_error_px: 2.0
+  max_sync_skew_us: 250
+  ball_radius_m: 0.0335
+  handoff_mode: screen_impact
+  allow_predicted_impact: true
+  spin_estimation_enabled: false
+
+physics:
+  gravity_mps2: 9.81
+  drag_k_per_m: 0.0     # fit from recorded flights before claiming realism

@@ -1,0 +1,29 @@
+# Game manifest. Created by `dropshot new-game sandbox`.
+id: sandbox
+name: Sandbox (platform smoke test)
+version: 0.1.0
+description: Platform smoke test - every real shot becomes a virtual ball; landing is reported in/out. Not a product game.
+enabled: true
+listed: false  # operator-only smoke test; not on the player home screen
+
+# Platform services this game needs running.
+requires: [gateway, vision, machine]
+
+# Python microservice with the game rules (own venv: games/sandbox/service/.venv).
+service:
+  project: service
+  module: game_sandbox
+  port: 8800
+
+# Unity package with the game's visuals (registered in unity/DropShotHost/Packages/manifest.json).
+unity:
+  package: com.dropshot.game.sandbox
+  entry_class: DropShot.Games.SandboxGame
+
+# Ball machine. Feeds still need the operator to ARM the machine on the dashboard.
+machine:
+  may_request_feeds: false
+  default_settings:
+    speed_level: 7
+    frequency_level: 7
+    spin: 0

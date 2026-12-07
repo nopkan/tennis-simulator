@@ -1,0 +1,172 @@
+{
+  "description": "Exactly one per accepted outgoing shot. Consumers must dedupe on ``shot_id``.",
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "",
+      "title": "Source",
+      "type": "string"
+    },
+    "ts_utc": {
+      "title": "Ts Utc",
+      "type": "string"
+    },
+    "event": {
+      "const": "shot.handoff",
+      "default": "shot.handoff",
+      "title": "Event",
+      "type": "string"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Session Id"
+    },
+    "shot_id": {
+      "title": "Shot Id",
+      "type": "string"
+    },
+    "track_id": {
+      "title": "Track Id",
+      "type": "string"
+    },
+    "impact_monotonic_ns": {
+      "title": "Impact Monotonic Ns",
+      "type": "integer"
+    },
+    "coordinate_frame": {
+      "const": "RoomXYZ_m",
+      "default": "RoomXYZ_m",
+      "title": "Coordinate Frame",
+      "type": "string"
+    },
+    "calibration_id": {
+      "title": "Calibration Id",
+      "type": "string"
+    },
+    "screen_contact_m": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Screen Contact M",
+      "type": "array"
+    },
+    "screen_uv": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Screen Uv"
+    },
+    "velocity_mps": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Velocity Mps",
+      "type": "array"
+    },
+    "speed_kph": {
+      "title": "Speed Kph",
+      "type": "number"
+    },
+    "impact_kind": {
+      "enum": [
+        "measured_near_screen",
+        "interpolated_near_screen",
+        "predicted",
+        "synthetic",
+        "invalid"
+      ],
+      "title": "Impact Kind",
+      "type": "string"
+    },
+    "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "spin_rpm": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Spin Rpm"
+    },
+    "quality_flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quality Flags",
+      "type": "array"
+    }
+  },
+  "required": [
+    "shot_id",
+    "track_id",
+    "impact_monotonic_ns",
+    "calibration_id",
+    "screen_contact_m",
+    "velocity_mps",
+    "speed_kph",
+    "impact_kind",
+    "confidence"
+  ],
+  "title": "ShotHandoff",
+  "type": "object"
+}

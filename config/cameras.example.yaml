@@ -1,0 +1,23 @@
+# Camera system - EXAMPLE (master context section 16). Copy to config/cameras.yaml.
+camera_system:
+  source: synthetic          # synthetic | replay | hikrobot
+  expected_camera_count: 2
+  pixel_format: Mono8
+  requested_fps: 200         # initial trial, not a vendor guarantee
+  exposure_us: 300           # tune under real lighting
+  trigger_mode: external     # software/free_run for bench tests
+  cameras:
+    - id: left
+      serial: null
+      calibration_file: null
+    - id: right
+      serial: null
+      calibration_file: null
+
+synthetic:
+  sample_rate_hz: 200
+  auto_shot_interval_s: 0    # 0 = only on demand (POST /synthetic/shot); e.g. 4 for a demo loop
+  speed_kph_range: [60, 140]
+  azimuth_deg_range: [-12, 12]
+  elevation_deg_range: [-2, 12]
+  position_noise_m: 0.004

@@ -1,0 +1,14 @@
+{
+    "name": "Dropshot.Game.__GAME_CLASS__",
+    "rootNamespace": "DropShot.Games",
+    "references": ["Dropshot.Core", "UnityEngine.UI"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

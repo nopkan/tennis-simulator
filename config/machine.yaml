@@ -1,0 +1,38 @@
+# PUSUN ball machine bridge settings.
+# Protocol is reverse-engineered from the vendor Android app (see docs/pusun-ble-protocol.md).
+# It is NOT vendor-documented. Bench-test every command with nobody in front of the machine.
+
+backend: simulated            # simulated | ble
+
+ble:
+  # Machine advertises a name like PA8xxxxxx (Smart Pro family). Leave address null to scan by prefix.
+  name_prefixes: [PA8, PT7, PT8]
+  address: null               # e.g. "AA:BB:CC:DD:EE:FF" once known; faster and avoids wrong machine
+  scan_timeout_s: 8
+  reconnect: true
+  # Characteristic set used by the vendor app for PA8/PT7/PT8 machines.
+  service_uuid: 0000fff0-0000-1000-8000-00805f9b34fb
+  write_uuid: 0000fff2-0000-1000-8000-00805f9b34fb
+  notify_uuid: 0000fff1-0000-1000-8000-00805f9b34fb
+
+protocol:
+  # Start frame byte depends on machine firmware (vendor app: BLE name digits [3:9] < 650101 -> 6, else 8).
+  # auto = derive from the BLE name; set 6 or 8 if the name is not in that format.
+  start_variant: auto
+
+safety:
+  # Feeding commands are refused until an operator arms the machine from the dashboard.
+  arm_required: true
+  # Arming expires automatically; the operator must re-arm.
+  arm_timeout_s: 1800
+  # Send STOP when the service starts, shuts down, disarms, loses a game, or sees a fault.
+  stop_on_startup: true
+  stop_on_shutdown: true
+  stop_on_fault: true
+  # Minimum gap between BLE writes (the vendor app spaces bursts ~10-50 ms).
+  min_write_interval_ms: 40
+
+defaults:
+  speed_level: 7              # 1..13  (vendor UI label 20..140)
+  frequency_level: 7          # 1..10  (vendor byte 88..18)
+  spin: 0                     # -6..6

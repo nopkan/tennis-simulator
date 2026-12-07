@@ -1,0 +1,7 @@
+# Shared GPU model server.
+device: auto                 # auto | cuda | cuda:0 | cpu
+# Cap this process's VRAM so Unity (projector output) always keeps headroom.
+# Master context 4.2: HDMI dropouts were seen under heavy GPU/LLM load - keep this conservative
+# and do not run Ollama/LLM jobs during live sessions until concurrency is proven.
+max_vram_fraction: 0.5
+preload: [gpu-selftest]      # plugins loaded at startup; others load on first request

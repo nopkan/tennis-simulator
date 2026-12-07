@@ -1,0 +1,55 @@
+{
+  "description": "Free-form state a game service publishes for Unity/dashboard (``game.<id>.state``).",
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "",
+      "title": "Source",
+      "type": "string"
+    },
+    "ts_utc": {
+      "title": "Ts Utc",
+      "type": "string"
+    },
+    "event": {
+      "const": "game.state",
+      "default": "game.state",
+      "title": "Event",
+      "type": "string"
+    },
+    "game_id": {
+      "title": "Game Id",
+      "type": "string"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Session Id"
+    },
+    "state": {
+      "additionalProperties": true,
+      "title": "State",
+      "type": "object"
+    }
+  },
+  "required": [
+    "game_id"
+  ],
+  "title": "GameState",
+  "type": "object"
+}

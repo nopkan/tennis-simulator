@@ -1,0 +1,56 @@
+{
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "",
+      "title": "Source",
+      "type": "string"
+    },
+    "ts_utc": {
+      "title": "Ts Utc",
+      "type": "string"
+    },
+    "event": {
+      "const": "platform.games.active",
+      "default": "platform.games.active",
+      "title": "Event",
+      "type": "string"
+    },
+    "game_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Game Id"
+    },
+    "unity_package": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unity Package"
+    }
+  },
+  "required": [
+    "game_id"
+  ],
+  "title": "GameActivated",
+  "type": "object"
+}

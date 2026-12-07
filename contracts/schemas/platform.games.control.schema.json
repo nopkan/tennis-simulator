@@ -1,0 +1,53 @@
+{
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "",
+      "title": "Source",
+      "type": "string"
+    },
+    "ts_utc": {
+      "title": "Ts Utc",
+      "type": "string"
+    },
+    "event": {
+      "const": "platform.games.control",
+      "default": "platform.games.control",
+      "title": "Event",
+      "type": "string"
+    },
+    "action": {
+      "enum": [
+        "start",
+        "stop"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "game_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Game Id"
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "title": "GamesControl",
+  "type": "object"
+}

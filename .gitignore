@@ -1,0 +1,47 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Local runtime data (recordings, sessions, logs, calibration) - never commit
+data/
+# Model weights live locally; document sources in models/README.md
+models/*
+!models/README.md
+
+# Site-specific config (copy from *.example.yaml)
+config/room.yaml
+config/cameras.yaml
+config/*.local.yaml
+
+# Unity (generated)
+unity/**/[Ll]ibrary/
+unity/**/[Tt]emp/
+unity/**/[Oo]bj/
+unity/**/[Bb]uild/
+unity/**/[Bb]uilds/
+unity/**/[Ll]ogs/
+unity/**/[Uu]ser[Ss]ettings/
+unity/**/MemoryCaptures/
+unity/**/*.csproj
+unity/**/*.sln
+unity/**/*.slnx
+unity/**/.vs/
+unity/**/.idea/
+
+# Art pipeline scratch (Codex/Blender intermediates)
+**/art/_work/
+*.blend1
+
+# Vendor SDKs and secrets
+vendor/
+*.env
+.env*
+
+# OS / editors
+Thumbs.db
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,100 @@
+{
+  "description": "Unity is authoritative for virtual results; it publishes these (``game.<id>.result``).",
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "",
+      "title": "Source",
+      "type": "string"
+    },
+    "ts_utc": {
+      "title": "Ts Utc",
+      "type": "string"
+    },
+    "event": {
+      "const": "game.shot_result",
+      "default": "game.shot_result",
+      "title": "Event",
+      "type": "string"
+    },
+    "game_id": {
+      "title": "Game Id",
+      "type": "string"
+    },
+    "shot_id": {
+      "title": "Shot Id",
+      "type": "string"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Session Id"
+    },
+    "landing_m": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Landing M"
+    },
+    "result": {
+      "default": "unknown",
+      "enum": [
+        "in",
+        "out",
+        "net",
+        "target_hit",
+        "miss",
+        "unknown"
+      ],
+      "title": "Result",
+      "type": "string"
+    },
+    "score_delta": {
+      "default": 0,
+      "title": "Score Delta",
+      "type": "integer"
+    },
+    "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+    }
+  },
+  "required": [
+    "game_id",
+    "shot_id"
+  ],
+  "title": "GameShotResult",
+  "type": "object"
+}

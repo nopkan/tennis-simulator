@@ -1,0 +1,106 @@
+{
+  "description": "Request to the machine service. Sent with NATS request/reply on ``machine.command``.\n\nArming is NOT a bus command: only the operator can arm via the gateway/dashboard.",
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "",
+      "title": "Source",
+      "type": "string"
+    },
+    "ts_utc": {
+      "title": "Ts Utc",
+      "type": "string"
+    },
+    "event": {
+      "const": "machine.command",
+      "default": "machine.command",
+      "title": "Event",
+      "type": "string"
+    },
+    "action": {
+      "enum": [
+        "start",
+        "stop",
+        "set_speed",
+        "set_frequency",
+        "set_spin",
+        "aim",
+        "query_power"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "level": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Level"
+    },
+    "spin": {
+      "anyOf": [
+        {
+          "maximum": 6,
+          "minimum": -6,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Spin"
+    },
+    "aim_lr": {
+      "anyOf": [
+        {
+          "maximum": 2370,
+          "minimum": 210,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aim Lr"
+    },
+    "aim_ud": {
+      "anyOf": [
+        {
+          "maximum": 4500,
+          "minimum": 500,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aim Ud"
+    },
+    "requested_by": {
+      "default": "unknown",
+      "title": "Requested By",
+      "type": "string"
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "title": "MachineCommand",
+  "type": "object"
+}

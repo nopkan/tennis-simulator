@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Drop Shot PC serves the controller API over plain HTTP on the facility Wi-Fi (LAN only;
+     every call after pairing carries the tablet's token). See docs/architecture.md. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

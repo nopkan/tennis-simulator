@@ -1,0 +1,66 @@
+# Drop Shot platform configuration (all services bind to localhost only).
+# Ports are design choices, not vendor requirements. Change here, never in code.
+
+host: 127.0.0.1
+
+bus:
+  url: nats://127.0.0.1:4222
+  server:
+    host: 127.0.0.1
+    port: 4222
+    http_port: 8222          # NATS monitoring: http://127.0.0.1:8222
+    executable: nats-server
+
+services:
+  gateway:
+    project: services/gateway
+    module: dropshot_gateway
+    port: 8700
+    description: Operator dashboard, REST API, Unity WebSocket/UDP bridge, game switching
+  machine:
+    project: services/machine
+    module: dropshot_machine
+    port: 8710
+    description: PUSUN ball machine bridge over Bluetooth LE (simulated by default)
+  vision:
+    project: services/vision
+    module: dropshot_vision
+    port: 8720
+    description: Ball tracking pipeline (synthetic source until cameras arrive)
+  inference:
+    project: services/inference
+    module: dropshot_inference
+    port: 8730
+    autostart: true
+    description: Shared GPU model server (PyTorch CUDA on the RTX 5060 Ti)
+
+games:
+  dir: games
+  default: null              # start on the home screen; the coach picks a game on the tablet
+
+ui:
+  languages: [en, th, zh]    # English, Thai, Chinese (Simplified)
+  default_language: en
+
+# Android tablet controller (web app served by this PC over Wi-Fi). This is the ONLY listener
+# reachable from the LAN; it exposes controller actions only. Tablets pair once with the PIN
+# shown on the projector / operator dashboard. Windows Firewall must allow TCP 8780 (Private).
+controller:
+  enabled: true
+  host: 0.0.0.0
+  port: 8780
+  pairing: true
+  trust_localhost: true      # a browser on this PC needs no PIN
+  pin_ttl_s: 600
+  heartbeat_timeout_s: 4     # tablet silent this long = gone
+  stop_on_controller_loss: true   # machine STOP when the last tablet drops while feeding
+
+unity:
+  udp_track_host: 127.0.0.1
+  udp_track_port: 51001      # high-rate track.update datagrams for Unity
+  ws_path: /ws/unity         # reliable events: ws://127.0.0.1:8700/ws/unity
+
+paths:
+  data: data
+  logs: data/logs
+  models: models

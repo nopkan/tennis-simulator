@@ -1,0 +1,24 @@
+[project]
+name = "dropshot-game-__GAME_ID__"
+version = "0.1.0"
+description = "Rules service for the __GAME_NAME__ game."
+requires-python = ">=3.12,<3.13"
+dependencies = ["dropshot-platform"]
+
+[tool.uv.sources]
+dropshot-platform = { path = "../../../platform/python", editable = true }
+
+[dependency-groups]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.24"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/__GAME_PY__"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

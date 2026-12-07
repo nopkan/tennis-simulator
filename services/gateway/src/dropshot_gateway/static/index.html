@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop Shot - Operator</title>
+<style>
+  :root {
+    --bg: #14110f; --panel: #1f1a17; --line: #3a302a; --ink: #f3ede8; --muted: #b3a79d;
+    --brand: #a87a56; --ok: #3fb67c; --warn: #e0a032; --bad: #e0524a;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+  header .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; padding: 18px 22px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  section h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #2a231f; }
+  .row:last-child { border-bottom: 0; }
+  .row .name { flex: 1; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: #2b2420; color: var(--muted); }
+  .ok { background: rgba(63,182,124,.15); color: var(--ok); }
+  .degraded, .starting { background: rgba(224,160,50,.15); color: var(--warn); }
+  .down, .fault { background: rgba(224,82,74,.15); color: var(--bad); }
+  button { background: #2e2621; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; font: inherit; }
+  button:hover { border-color: var(--brand); }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #1a1410; font-weight: 600; }
+  button.danger { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; }
+  #stop { font-size: 18px; padding: 12px 26px; letter-spacing: .06em; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input, select { width: 100%; background: #171310; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; }
+  .small { font-size: 12px; color: var(--muted); }
+  pre { margin: 0; font-size: 11px; color: var(--muted); white-space: pre-wrap; max-height: 360px; overflow: auto; }
+  .msg { min-height: 18px; font-size: 12px; margin-top: 8px; }
+  .msg.err { color: var(--bad); } .msg.good { color: var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Drop Shot Simulator</h1>
+  <span class="small" id="session">no session</span>
+  <span class="spacer"></span>
+  <span class="small" id="unity">Unity: 0</span>
+  <button id="stop" class="danger" title="Always allowed">STOP MACHINE</button>
+</header>
+<main>
+  <section>
+    <h2>Services</h2>
+    <div id="services"></div>
+  </section>
+
+  <section>
+    <h2>Games</h2>
+    <div id="games"></div>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap: wrap">
+      <button onclick="api('POST','/api/session/start')">Start session</button>
+      <button onclick="api('POST','/api/session/end')">End session</button>
+      <button onclick="api('POST','/api/games/stop')">Unload game</button>
+    </div>
+    <div class="msg" id="gameMsg"></div>
+  </section>
+
+  <section>
+    <h2>PUSUN machine</h2>
+    <div id="machine" class="small">-</div>
+    <div style="margin:10px 0; display:flex; gap:8px; flex-wrap:wrap">
+      <button onclick="scan()">Scan BLE</button>
+      <button onclick="api('POST','/api/machine/connect',{address: document.getElementById('addr').value || null})">Connect</button>
+      <button onclick="api('POST','/api/machine/disconnect')">Disconnect</button>
+      <button class="primary" onclick="arm()">Arm</button>
+      <button onclick="api('POST','/api/machine/disarm')">Disarm</button>
+      <button onclick="api('POST','/api/machine/clear-fault')">Clear fault</button>
+    </div>
+    <label>Device address (optional)</label>
+    <select id="addr"><option value="">auto (first PA8/PT7/PT8)</option></select>
+    <div class="grid2" style="margin-top:10px">
+      <div><label>Speed level 1-13</label><input id="speed" type="number" min="1" max="13" value="7"></div>
+      <div><label>Frequency level 1-10</label><input id="freq" type="number" min="1" max="10" value="7"></div>
+      <div><label>Spin -6..6</label><input id="spin" type="number" min="-6" max="6" value="0"></div>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+      <button onclick="cmd({action:'set_speed', level:+v('speed')})">Set speed</button>
+      <button onclick="cmd({action:'set_frequency', level:+v('freq')})">Set frequency</button>
+      <button onclick="cmd({action:'set_spin', spin:+v('spin')})">Set spin</button>
+      <button class="primary" onclick="cmd({action:'start'})">Start feeding</button>
+    </div>
+    <div class="msg" id="machineMsg"></div>
+  </section>
+
+  <section>
+    <h2>Tablet controller &amp; language</h2>
+    <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap">
+      <img id="qr" alt="pairing QR" width="164" height="164" style="background:#fff; border-radius:8px">
+      <div style="flex:1; min-width:200px">
+        <div class="small">On the Android tablet (same Wi-Fi), scan the QR: it offers the Drop Shot Controller APK and opens the app with the PIN. In the app, the PC address is</div>
+        <div id="ctlUrl" style="font-size:1.1rem; margin:4px 0 8px"></div>
+        <div class="small">PIN</div>
+        <div id="ctlPin" style="font-size:2rem; letter-spacing:.3em; font-family:monospace"></div>
+        <div class="small" id="ctlPinInfo"></div>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap">
+          <button onclick="rotatePin()">New PIN</button>
+          <label class="small" style="display:flex; align-items:center; gap:6px">Language
+            <select id="lang" onchange="setLang(this.value)">
+              <option value="en">English</option><option value="th">ไทย</option><option value="zh">中文</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div id="devices" style="margin-top:10px"></div>
+    <div class="msg" id="ctlMsg"></div>
+  </section>
+
+  <section>
+    <h2>Vision / GPU</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <button class="primary" onclick="shot()">Fire synthetic shot</button>
+      <button onclick="gpu()">GPU info</button>
+      <button onclick="selftest()">GPU self-test</button>
+    </div>
+    <pre id="vision" style="margin-top:10px"></pre>
+  </section>
+
+  <section style="grid-column: 1 / -1">
+    <h2>Recent events</h2>
+    <pre id="events"></pre>
+  </section>
+</main>
+<script>
+const v = id => document.getElementById(id).value;
+const el = id => document.getElementById(id);
+
+async function api(method, path, body) {
+  const res = await fetch(path, {method, headers: {'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  let data = null; try { data = await res.json(); } catch {}
+  if (!res.ok) throw new Error((data && data.detail) || res.statusText);
+  return data;
+}
+function flash(id, text, ok) { const m = el(id); m.textContent = text; m.className = 'msg ' + (ok ? 'good' : 'err'); }
+async function cmd(body) {
+  try { await api('POST', '/api/machine/command', body); flash('machineMsg', body.action + ' accepted', true); }
+  catch (e) { flash('machineMsg', e.message, false); }
+}
+async function arm() {
+  if (!confirm('Arm the ball machine? Make sure nobody is in front of it.')) return;
+  try { await api('POST', '/api/machine/arm'); flash('machineMsg', 'ARMED', true); } catch (e) { flash('machineMsg', e.message, false); }
+}
+async function scan() {
+  flash('machineMsg', 'scanning...', true);
+  try {
+    const list = await api('GET', '/api/machine/scan');
+    const sel = el('addr'); sel.innerHTML = '<option value="">auto (first PA8/PT7/PT8)</option>';
+    for (const d of list) { const o = document.createElement('option'); o.value = d.address; o.textContent = `${d.name || '(no name)'}  ${d.address}  ${d.rssi} dBm${d.is_pusun ? '  <- PUSUN' : ''}`; sel.appendChild(o); }
+    flash('machineMsg', `${list.length} devices`, true);
+  } catch (e) { flash('machineMsg', e.message, false); }
+}
+async function shot() { try { el('vision').textContent = JSON.stringify(await api('POST', '/api/vision/synthetic-shot', {}), null, 2); } catch (e) { el('vision').textContent = e.message; } }
+async function gpu() { try { el('vision').textContent = JSON.stringify(await api('GET', '/api/inference/gpu'), null, 2); } catch (e) { el('vision').textContent = e.message; } }
+async function selftest() { el('vision').textContent = 'running...'; try { el('vision').textContent = JSON.stringify(await api('POST', '/api/inference/gpu-selftest', {iterations: 50}), null, 2); } catch (e) { el('vision').textContent = e.message; } }
+el('stop').onclick = async () => { try { await api('POST', '/api/machine/command', {action: 'stop'}); flash('machineMsg', 'STOP sent', true); } catch (e) { flash('machineMsg', e.message, false); } };
+
+async function refresh() {
+  try {
+    const s = await api('GET', '/api/status');
+    el('services').innerHTML = Object.entries(s.services).map(([n, x]) =>
+      `<div class="row"><span class="name">${n} <span class="small">:${x.port}</span></span><span class="small">${Object.entries(x.details || {}).slice(0, 3).map(([k, v]) => k + '=' + v).join(' ')}</span><span class="pill ${x.status}">${x.status}</span></div>`).join('');
+    el('session').textContent = s.session_id ? 'session ' + s.session_id : 'no session';
+    el('unity').textContent = 'Unity clients: ' + s.unity_clients;
+    const m = s.machine;
+    el('machine').innerHTML = m ? `${m.backend} · ${m.connected ? 'connected ' + (m.device_name || '') : 'not connected'} · ` +
+      `<b style="color:${m.armed ? 'var(--warn)' : 'var(--muted)'}">${m.armed ? 'ARMED' : 'disarmed'}</b> · ${m.running ? '<b style="color:var(--warn)">FEEDING</b>' : 'stopped'}` +
+      (m.battery_raw != null ? ` · battery ${m.battery_raw}` : '') + (m.last_fault ? ` · <b style="color:var(--bad)">FAULT: ${m.last_fault.text}</b>` : '') : 'machine service down';
+    const games = await api('GET', '/api/games');
+    el('games').innerHTML = games.map(g =>
+      `<div class="row"><span class="name">${g.name} <span class="small">${g.id} :${g.port}</span></span>` +
+      (g.active ? `<span class="pill ${s.game_status}">active · ${s.game_status}</span>` : `<button onclick="api('POST','/api/games/${g.id}/start')">Activate</button>`) + `</div>`).join('') || '<span class="small">no games - run: dropshot new-game my-game</span>';
+    const ev = await api('GET', '/api/events');
+    el('events').textContent = ev.slice(0, 40).map(e => new Date(e.t * 1000).toLocaleTimeString() + '  ' + e.subject + '  ' + JSON.stringify(e.data).slice(0, 220)).join('\n');
+  } catch (e) { el('services').innerHTML = '<span class="small">gateway unreachable</span>'; }
+}
+setInterval(refresh, 1000); refresh();
+
+let shownPin = null;
+async function refreshTablets() {
+  try {
+    const p = await api('GET', '/api/controller/pairing');
+    el('ctlUrl').textContent = p.enabled ? p.url : 'tablet controller disabled (config/platform.yaml)';
+    el('ctlPin').textContent = p.pin || '-';
+    el('ctlPinInfo').textContent = `expires in ${Math.floor(p.expires_in_s / 60)}:${String(p.expires_in_s % 60).padStart(2, '0')} · one PIN pairs one tablet · ${p.connected} connected now`;
+    if (p.pin !== shownPin) { shownPin = p.pin; el('qr').src = '/api/controller/qr.png?' + Date.now(); }
+    const ui = await api('GET', '/api/ui');
+    if (document.activeElement !== el('lang')) el('lang').value = ui.language;
+    const d = await api('GET', '/api/controller/devices');
+    el('devices').innerHTML = d.devices.map(x =>
+      `<div class="row"><span class="name">${x.name.replace(/[<>&]/g, '')} <span class="small">${x.id} · paired ${x.paired_utc}</span></span>` +
+      `<span class="pill ${x.connected ? 'ok' : 'down'}">${x.connected ? 'online' : 'offline'}</span>` +
+      `<button onclick="revoke('${x.id}')">Remove</button></div>`).join('') || '<span class="small">no paired tablets yet</span>';
+  } catch (e) { el('ctlMsg').textContent = e.message; }
+}
+async function rotatePin() { await api('POST', '/api/controller/pairing/rotate'); refreshTablets(); }
+async function setLang(lang) { try { await api('POST', '/api/ui', {language: lang}); flash('ctlMsg', 'language: ' + lang, true); } catch (e) { flash('ctlMsg', e.message, false); } }
+async function revoke(id) {
+  if (!confirm('Remove this tablet? It will need a new PIN to control the machine again.')) return;
+  try { await api('DELETE', '/api/controller/devices/' + id); refreshTablets(); } catch (e) { flash('ctlMsg', e.message, false); }
+}
+setInterval(refreshTablets, 3000); refreshTablets();
+</script>
+</body>
+</html>

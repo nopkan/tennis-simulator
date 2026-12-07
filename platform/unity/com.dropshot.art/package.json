@@ -1,0 +1,8 @@
+{
+  "name": "com.dropshot.art",
+  "version": "0.1.0",
+  "displayName": "Drop Shot Shared Art",
+  "description": "Shared 3D models, textures, materials and UI art used by every game (court, ball, net, venue, branding). Produced by the Codex art pipeline. Code never lives here.",
+  "unity": "6000.3",
+  "author": { "name": "Drop Shot" }
+}

@@ -1,0 +1,21 @@
+# Windows scripts keep CRLF; art, media and model files are binary (no diffs, no EOL changes).
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+# Gradle wrapper (apps/controller-android): the Unix script needs LF, the jar is binary.
+gradlew text eol=lf
+*.jar binary
+
+*.fbx binary
+*.blend binary
+*.png binary
+*.jpg binary
+*.tga binary
+*.exr binary
+*.psd binary
+*.kra binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.pt binary
+*.onnx binary
+*.engine binary

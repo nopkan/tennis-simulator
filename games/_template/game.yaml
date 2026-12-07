@@ -1,0 +1,39 @@
+# Game manifest. Created by `dropshot new-game __GAME_ID__`.
+id: __GAME_ID__
+name: __GAME_NAME__
+version: 0.1.0
+description: TODO - one line about the game
+enabled: true
+listed: true   # shown on the player home screen (projector + tablet); false = operator-only
+order: 100     # home screen position, lowest first
+
+# Player-facing name/description live in i18n/<lang>.json (game.name, game.description), EN/TH/ZH.
+
+# Platform services this game needs running.
+requires: [gateway, vision, machine]
+
+# Python microservice with the game rules (own venv: games/__GAME_ID__/service/.venv).
+service:
+  project: service
+  module: __GAME_PY__
+  port: __GAME_PORT__
+
+# Unity package with the game's visuals (registered in unity/DropShotHost/Packages/manifest.json).
+unity:
+  package: com.dropshot.game.__GAME_ID__
+  entry_class: DropShot.Games.__GAME_CLASS__Game
+
+# Ball machine. Feeds still need the machine to be ARMED (operator dashboard or paired tablet).
+machine:
+  may_request_feeds: false
+  default_settings:
+    speed_level: 7
+    frequency_level: 7
+    spin: 0
+
+# Android controller app (apps/controller-android): controls only, no visuals. A press of an
+# action button reaches this service as POST /actions/<id>; its label is i18n game.<id>.<label>.
+controller:
+  machine_panel: true      # PUSUN controls
+  demo_shot: true          # "Demo shot" while vision is synthetic
+  actions: []              # e.g. [{id: reset, label: reset, confirm: true}]

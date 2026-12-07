@@ -1,0 +1,14 @@
+{
+    "name": "Dropshot.Game.Sandbox",
+    "rootNamespace": "DropShot.Games",
+    "references": ["Dropshot.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

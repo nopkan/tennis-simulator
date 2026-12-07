@@ -1,0 +1,11 @@
+{
+  "name": "com.dropshot.game.practice",
+  "version": "0.1.0",
+  "displayName": "Drop Shot Game: Practice Mode",
+  "description": "Unity side of the practice game (activated by the GameHost when the platform selects it).",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.dropshot.core": "0.1.0"
+  },
+  "author": { "name": "Drop Shot" }
+}
